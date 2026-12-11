@@ -655,6 +655,7 @@
       shareNudge: null, // { channel, similarIds, savedMB }
       nudgeTrimmedMB: 0,
       // Checklist
+      secOpen: { general: true, albums: true },
       step1Done: false,
       step2Done: false,
       step3Done: false,
@@ -778,7 +779,7 @@
       document.getElementById('push-banner-btn').addEventListener('click', () => {
         hidePushBanner();
         state.activeBundleId = 'jeju';
-        state.screen = 'bundle-detail';
+        state.screen = 'album';
         render();
       });
       if (bannerTimeout) clearTimeout(bannerTimeout);
@@ -937,11 +938,11 @@
         startTimer();
         state.step2Done = true;
         state.activeBundleId = 'jeju';
-        state.screen = 'bundle-detail';
+        state.screen = 'album';
         state.justReceived = true;
         updateSidePanel();
         render();
-        showToast('받은 사진 5장을 ‘제주 · 12월 3일’ 앨범에 넣었어요 (중복 1장 제외)');
+        showToast('받은 사진 5장이 임시 보관함에 들어왔어요 (중복 1장 제외)');
         showPushBanner('AirDrop');
         return;
       }
@@ -956,11 +957,11 @@
       startTimer();
       state.step2Done = true;
       state.activeBundleId = 'jeju';
-      state.screen = 'bundle-detail';
+      state.screen = 'album';
       state.justReceived = true;
       updateSidePanel();
       render();
-      showToast('받은 사진 13장을 ‘제주 · 12월 3일’ 앨범에 넣었어요 (중복 5장 제외)');
+      showToast('받은 사진 13장이 임시 보관함에 들어왔어요 (중복 5장 제외)');
       showPushBanner('카카오톡');
     }
 
@@ -1429,6 +1430,90 @@
       `;
     }
 
+    function renderTempInbox() {
+      const { keep, exclude, totalMB } = getCounts();
+      const decided = keep.length + exclude.length;
+      const inProgress = decided > 0 && !state.savedToGallery;
+      return `
+              ${!state.friendPhotosReceived ? `
+                <section class="rounded-[18px] bg-[#F2F2F7] px-4 py-3 border border-black/[0.04] flex items-center justify-between gap-2">
+                  <p class="text-[12.5px] text-[#636366]">받은 사진이 없어요</p>
+                  <span class="text-[11px] font-semibold text-[#8E8E93]">0장</span>
+                </section>
+              ` : !state.savedToGallery ? `
+                <section class="rounded-[22px] bg-[#F2F2F7] p-4 border ${state.justReceived ? 'border-[#007AFF] just-received' : 'border-black/[0.05]'}">
+                  ${state.justReceived ? '<p class="text-[12.5px] font-bold text-[#007AFF] mb-2">방금 받은 사진이 여기 있어요</p>' : ''}
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[11px] font-semibold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
+                      ${inProgress ? `고르는 중 · ${decided}/${state.photos.length}장 확인` : `저장 대기 중 · 임시 보관`}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#1D7A34] text-[11px] font-bold tabular-nums">
+                      임시 보관 (용량 0 MB)
+                    </span>
+                  </div>
+
+                  <h3 class="text-[15.5px] font-bold text-[#1C1C1E] tracking-tight">
+                    새 사진 ${state.photos.length}장 임시 보관 · 중복 5장 제외
+                  </h3>
+                  <p class="text-[12px] text-[#636366] mt-0.5 leading-snug">
+                    아직 내 기기에 저장되지 않았어요. <strong>기기에 저장할 사진</strong>만 골라 주세요. 고르지 않은 사진은 임시 보관함에 그대로 남아요 (${totalMB.toFixed(1)}MB · 기기 용량은 쓰지 않아요).
+                  </p>
+
+                  <!-- 4-Photo Preview Strip -->
+                  <div class="grid grid-cols-4 gap-1.5 mt-3">
+                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
+                      <img src="${IMG_PORTRAIT}" alt="인물" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">4</span>
+                    </div>
+                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
+                      <img src="${IMG_GROUP}" alt="단체" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">3</span>
+                    </div>
+                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
+                      <img src="${IMG_LANDSCAPE}" alt="풍경" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">3</span>
+                    </div>
+                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
+                      <img src="${IMG_FOOD}" alt="음식" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">2</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2 mt-3.5">
+                    <button data-action="enter-received" type="button" class="flex-1 h-10 rounded-full bg-[#007AFF] text-white text-[13.5px] font-semibold hover:bg-[#0062CC] active:scale-[0.98] transition">
+                      ${inProgress ? '이어서 고르기' : '사진 고르기'}
+                    </button>
+                    <button data-action="open-dups" type="button" class="h-10 px-3.5 rounded-full bg-white text-[#1C1C1E] text-[12px] font-semibold border border-black/[0.06] hover:bg-black/[0.03] transition whitespace-nowrap">
+                      제외된 5장 보기
+                    </button>
+                  </div>
+                  <button data-action="save-all" type="button" class="w-full h-10 mt-2 rounded-full bg-white text-[#007AFF] text-[13px] font-semibold border border-black/[0.06] hover:bg-black/[0.03] active:scale-[0.98] transition">
+                    고르지 않고 ${state.photos.length}장 모두 저장
+                  </button>
+                </section>
+              ` : `
+                <section class="rounded-[20px] bg-[#34C759]/12 border border-[#34C759]/25 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[13px] font-bold text-[#1D7A34]">받은 사진 정리 완료 · ${keep.length}장 저장</span>
+                    <button data-action="open-dups" type="button" class="text-[11.5px] font-semibold text-[#007AFF]">
+                      제외된 5장
+                    </button>
+                  </div>
+                  <p class="text-[12px] text-[#246A34] leading-snug">
+                    선택하지 않은 받은 사진 ${exclude.length}장은 임시 보관함에 그대로 남아요. 지우려면 직접 비워 주세요.
+                  </p>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button data-action="reopen-review" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#1C1C1E] text-[11.5px] font-semibold border border-black/[0.06]">
+                      선택하지 않은 사진 꺼내기
+                    </button>
+
+                  </div>
+                </section>
+              `}
+      `;
+    }
+
     // --- 2. TOP-LEVEL ALBUM SCREEN (날짜·장소별 앨범 + 일반 보관함 on equal card hierarchy) ---
     function renderAlbumScreen() {
       const { keep, pending } = getCounts();
@@ -1436,11 +1521,12 @@
       const jejuCount = state.myPhotos.length + (state.savedToGallery ? keep.length : 0);
       const jejuThumb = state.myPhotos[0]?.img || (state.friendPhotosReceived ? IMG_PORTRAIT : IMG_LANDSCAPE);
 
+      const organizing = state.friendPhotosReceived && !state.savedToGallery;
       let jejuStatusText = '사진을 찍거나 받으면 여기에 모여요';
       let jejuBadgeHtml = '';
       if (state.friendPhotosReceived && !state.savedToGallery) {
-        jejuStatusText = `${jejuCount}장 · 받은 사진 ${state.photos.length}장 저장 대기`;
-        jejuBadgeHtml = `<span class="px-2 py-0.5 rounded-full bg-[#007AFF] text-white text-[10.5px] font-bold">새 사진 ${state.photos.length}</span>`;
+        jejuStatusText = `내 사진 ${state.myPhotos.length}장 · 받은 사진 ${state.photos.length}장 고르는 중`;
+        jejuBadgeHtml = `<span class="px-2 py-0.5 rounded-full bg-[#007AFF] text-white text-[10.5px] font-bold">정리 중</span>`;
       } else if (state.savedToGallery) {
         jejuStatusText = `총 ${jejuCount}장 · 받은 사진 ${keep.length}장 저장됨`;
         jejuBadgeHtml = `<span class="px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#1D7A34] text-[10.5px] font-semibold">정리됨</span>`;
@@ -1454,7 +1540,6 @@
           <header class="px-5 pt-2 pb-3 bg-white flex items-end justify-between shrink-0">
             <div>
               <h2 class="text-[28px] font-bold tracking-tight text-[#1C1C1E] leading-none">앨범</h2>
-              <p class="text-[12px] text-[#8E8E93] mt-1 font-medium">날짜·장소별 앨범과 일반 보관함</p>
             </div>
             <button data-action="go-camera" type="button" class="px-3 py-1.5 rounded-full bg-[#F2F2F7] text-[#007AFF] text-[12px] font-semibold hover:bg-[#E5E5EA] transition">
               사진 찍기
@@ -1462,69 +1547,22 @@
           </header>
 
           <div class="flex-1 overflow-y-auto no-scrollbar pb-4 space-y-6">
-            <!-- Section 1: 날짜·장소별 앨범 (Same card list hierarchy as 일반 보관함) -->
+            <!-- Section 0: 임시 보관함 -->
             <section class="px-4">
               <div class="px-1 pb-2 flex items-center justify-between">
-                <h3 class="text-[14px] font-bold text-[#1C1C1E]">날짜·장소별 앨범</h3>
-                <span class="text-[11px] text-[#8E8E93]">날짜·장소별 3개</span>
+                <h3 class="text-[14px] font-bold text-[#1C1C1E]">임시 보관함</h3>
+                <span class="text-[11px] text-[#8E8E93]">받은 사진 · 저장 전</span>
               </div>
-              <div class="rounded-[18px] bg-[#F2F2F7] divide-y divide-black/[0.06] overflow-hidden border border-black/[0.04]">
-                <button data-action="open-bundle" data-bundle="jeju" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0 relative">
-                      <img src="${jejuThumb}" alt="제주 · 12월 3일" class="w-full h-full object-cover" />
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">제주 · 12월 3일</p>
-                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">${jejuStatusText}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0 text-[#8E8E93]">
-                    ${jejuBadgeHtml}
-                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
-                  </div>
-                </button>
-
-                <button data-action="open-bundle" data-bundle="busan" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0">
-                      <img src="${IMG_LANDSCAPE}" alt="부산 광안리" class="w-full h-full object-cover" style="filter:hue-rotate(-14deg) contrast(1.08);" />
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">부산 광안리 · 11월 16일</p>
-                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">42장 · 정리 완료</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0 text-[#8E8E93]">
-                    <span class="text-[12.5px] font-medium tabular-nums">42</span>
-                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
-                  </div>
-                </button>
-
-                <button data-action="open-bundle" data-bundle="gangneung" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0">
-                      <img src="${IMG_GROUP}" alt="강릉 1박 2일" class="w-full h-full object-cover" />
-                    </div>
-                    <div class="min-w-0">
-                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">강릉 1박 2일 · 10월 12일</p>
-                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">28장 · 정리 완료</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0 text-[#8E8E93]">
-                    <span class="text-[12.5px] font-medium tabular-nums">28</span>
-                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
-                  </div>
-                </button>
-              </div>
+              ${renderTempInbox()}
             </section>
 
             <!-- Section 2: 일반 보관함 -->
             <section class="px-4">
-              <div class="px-1 pb-2 flex items-center justify-between">
+              <button data-action="toggle-section" data-sec="general" type="button" aria-expanded="${state.secOpen.general}" class="w-full px-1 pb-2 flex items-center justify-between text-left">
                 <h3 class="text-[14px] font-bold text-[#1C1C1E]">일반 보관함</h3>
-                <span class="text-[11px] text-[#8E8E93]">일상 · 캡처 보관</span>
-              </div>
+                <span class="inline-flex items-center gap-1 text-[11px] text-[#8E8E93]"><svg class="w-4 h-4 text-[#8E8E93] transition-transform ${state.secOpen.general ? 'rotate-90' : ''}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></span>
+              </button>
+              ${state.secOpen.general ? `
               <div class="rounded-[18px] bg-[#F2F2F7] divide-y divide-black/[0.06] overflow-hidden border border-black/[0.04]">
                 <button data-action="open-other-album" data-kind="recent" type="button" class="w-full px-4 py-3 flex items-center justify-between hover:bg-black/[0.03] transition text-left">
                   <div class="flex items-center gap-3">
@@ -1574,6 +1612,66 @@
                   </div>
                 </button>
               </div>
+              ` : ''}
+            </section>
+
+            <!-- Section 1: 날짜·장소별 앨범 (Same card list hierarchy as 일반 보관함) -->
+            <section class="px-4">
+              <button data-action="toggle-section" data-sec="albums" type="button" aria-expanded="${state.secOpen.albums}" class="w-full px-1 pb-2 flex items-center justify-between text-left">
+                <h3 class="text-[14px] font-bold text-[#1C1C1E]">날짜·장소별 앨범</h3>
+                <span class="inline-flex items-center gap-1 text-[11px] text-[#8E8E93]">${organizing && !state.secOpen.albums ? '<b class="text-[#007AFF] font-semibold">정리 중 1개</b>' : '3개'}<svg class="w-4 h-4 text-[#8E8E93] transition-transform ${state.secOpen.albums ? 'rotate-90' : ''}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></span>
+              </button>
+              ${state.secOpen.albums ? `
+              <div class="rounded-[18px] bg-[#F2F2F7] divide-y divide-black/[0.06] overflow-hidden border border-black/[0.04]">
+                <button data-action="open-bundle" data-bundle="jeju" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 transition text-left ${organizing ? 'bg-[#007AFF]/10 shadow-[inset_4px_0_0_#007AFF]' : 'hover:bg-black/[0.03]'}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0 relative">
+                      <img src="${jejuThumb}" alt="제주 · 12월 3일" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">제주 · 12월 3일</p>
+                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">${jejuStatusText}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 text-[#8E8E93]">
+                    ${jejuBadgeHtml}
+                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+                  </div>
+                </button>
+
+                <button data-action="open-bundle" data-bundle="busan" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0">
+                      <img src="${IMG_LANDSCAPE}" alt="부산 광안리" class="w-full h-full object-cover" style="filter:hue-rotate(-14deg) contrast(1.08);" />
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">부산 광안리 · 11월 16일</p>
+                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">42장 · 정리 완료</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0 text-[#8E8E93]">
+                    <span class="text-[12.5px] font-medium tabular-nums">42</span>
+                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+                  </div>
+                </button>
+
+                <button data-action="open-bundle" data-bundle="gangneung" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-[10px] overflow-hidden bg-[#E5E5EA] shrink-0">
+                      <img src="${IMG_GROUP}" alt="강릉 1박 2일" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[13.5px] font-semibold text-[#1C1C1E] truncate">강릉 1박 2일 · 10월 12일</p>
+                      <p class="text-[11px] text-[#8E8E93] truncate mt-0.5">28장 · 정리 완료</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0 text-[#8E8E93]">
+                    <span class="text-[12.5px] font-medium tabular-nums">28</span>
+                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+                  </div>
+                </button>
+              </div>
+              ` : ''}
             </section>
           </div>
 
@@ -1674,101 +1772,7 @@
           </header>
 
           <div class="flex-1 overflow-y-auto no-scrollbar pb-4">
-            <!-- Received Photos Status Card (p.13 EXIF + p.24 Excluded Duplicates + 7-Day Auto-Clear) -->
-            <div class="px-4 pb-4">
-              ${!state.friendPhotosReceived ? `
-                <section class="rounded-[22px] bg-[#F2F2F7] p-4 border border-black/[0.04] space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-0.5 rounded-full bg-black/[0.06] text-[#636366] text-[11px] font-semibold">
-                      임시 보관함 비어 있음
-                    </span>
-                    <span class="text-[11px] font-semibold text-[#34C759]">기기 용량 0 MB</span>
-                  </div>
-                  <div>
-                    <h3 class="text-[15px] font-bold text-[#1C1C1E]">아직 받은 사진이 없어요</h3>
-                    <p class="text-[12px] text-[#636366] mt-0.5 leading-snug">
-                      카톡이나 AirDrop으로 사진을 받으면 바로 내 기기에 저장되지 않고 이곳 임시 보관함에 모여요.
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-2 pt-1 text-[11px] text-[#8E8E93]">
-                    <span class="px-2 py-0.5 rounded-md bg-white border border-black/[0.06] font-medium text-[#3A3A3C]">촬영 시각 12/3</span>
-                    <span class="px-2 py-0.5 rounded-md bg-white border border-black/[0.06] font-medium text-[#3A3A3C]">타 기기 사진</span>
-                    <span class="px-2 py-0.5 rounded-md bg-white border border-black/[0.06] font-medium text-[#3A3A3C]">중복 자동 제외</span>
-                  </div>
-                </section>
-              ` : !state.savedToGallery ? `
-                <section class="rounded-[22px] bg-[#F2F2F7] p-4 border ${state.justReceived ? 'border-[#007AFF] just-received' : 'border-black/[0.05]'}">
-                  ${state.justReceived ? '<p class="text-[12.5px] font-bold text-[#007AFF] mb-2">방금 받은 사진이 여기 있어요</p>' : ''}
-                  <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[11px] font-semibold">
-                      <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
-                      ${inProgress ? `고르는 중 · ${decided}/${state.photos.length}장 확인` : `저장 대기 중 · 임시 보관`}
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#1D7A34] text-[11px] font-bold tabular-nums">
-                      임시 보관 (용량 0 MB)
-                    </span>
-                  </div>
-
-                  <h3 class="text-[15.5px] font-bold text-[#1C1C1E] tracking-tight">
-                    새 사진 ${state.photos.length}장 임시 보관 · 중복 5장 제외
-                  </h3>
-                  <p class="text-[12px] text-[#636366] mt-0.5 leading-snug">
-                    아직 내 기기에 저장되지 않았어요. <strong>기기에 저장할 사진</strong>만 골라 주세요. 고르지 않은 사진은 임시 보관함에 그대로 남아요 (${totalMB.toFixed(1)}MB · 기기 용량은 쓰지 않아요).
-                  </p>
-
-                  <!-- 4-Photo Preview Strip -->
-                  <div class="grid grid-cols-4 gap-1.5 mt-3">
-                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
-                      <img src="${IMG_PORTRAIT}" alt="인물" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">4</span>
-                    </div>
-                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
-                      <img src="${IMG_GROUP}" alt="단체" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">3</span>
-                    </div>
-                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
-                      <img src="${IMG_LANDSCAPE}" alt="풍경" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">3</span>
-                    </div>
-                    <div class="aspect-square rounded-[11px] overflow-hidden bg-[#E5E5EA] relative">
-                      <img src="${IMG_FOOD}" alt="음식" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">2</span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-2 mt-3.5">
-                    <button data-action="enter-received" type="button" class="flex-1 h-10 rounded-full bg-[#007AFF] text-white text-[13.5px] font-semibold hover:bg-[#0062CC] active:scale-[0.98] transition">
-                      ${inProgress ? '이어서 고르기' : '사진 고르기'}
-                    </button>
-                    <button data-action="open-dups" type="button" class="h-10 px-3.5 rounded-full bg-white text-[#1C1C1E] text-[12px] font-semibold border border-black/[0.06] hover:bg-black/[0.03] transition whitespace-nowrap">
-                      제외된 5장 보기
-                    </button>
-                  </div>
-                  <button data-action="save-all" type="button" class="w-full h-10 mt-2 rounded-full bg-white text-[#007AFF] text-[13px] font-semibold border border-black/[0.06] hover:bg-black/[0.03] active:scale-[0.98] transition">
-                    고르지 않고 ${state.photos.length}장 모두 저장
-                  </button>
-                </section>
-              ` : `
-                <section class="rounded-[20px] bg-[#34C759]/12 border border-[#34C759]/25 p-3.5 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[13px] font-bold text-[#1D7A34]">받은 사진 정리 완료 · ${keep.length}장 저장</span>
-                    <button data-action="open-dups" type="button" class="text-[11.5px] font-semibold text-[#007AFF]">
-                      제외된 5장
-                    </button>
-                  </div>
-                  <p class="text-[12px] text-[#246A34] leading-snug">
-                    선택하지 않은 받은 사진 ${exclude.length}장은 임시 보관함에 그대로 남아요. 지우려면 직접 비워 주세요.
-                  </p>
-                  <div class="flex items-center gap-2 pt-0.5">
-                    <button data-action="reopen-review" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#1C1C1E] text-[11.5px] font-semibold border border-black/[0.06]">
-                      선택하지 않은 사진 꺼내기
-                    </button>
-
-                  </div>
-                </section>
-              `}
-            </div>
-
+            <div class="pt-3"></div>
             <!-- My Jeju Bundle Grid (Similar photos auto-stacked like p.11 & p.20!) -->
             <section>
               <div class="px-5 pb-2 flex items-center justify-between gap-2">
@@ -2735,6 +2739,7 @@
       state.tSave = null;
       state.tDelete = null;
       state.justReceived = false;
+      state.secOpen = { general: true, albums: true };
       state.backtracks = 0;
       state.selectionChanges = 0;
       if (timerInterval) clearInterval(timerInterval);
@@ -2869,6 +2874,10 @@
         }
         render();
 
+      } else if (action === 'toggle-section') {
+        const k = btn.dataset.sec;
+        state.secOpen[k] = !state.secOpen[k];
+        render();
       } else if (action === 'enter-received') {
         state.justReceived = false;
         startTimer();
