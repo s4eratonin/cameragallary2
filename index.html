@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    @keyframes justReceivedPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,122,255,0); } 50% { box-shadow: 0 0 0 6px rgba(0,122,255,.22); } }
+    .just-received { border-width: 2px; animation: justReceivedPulse 1.4s ease-in-out 4; }
+    @media (prefers-reduced-motion: reduce) { .just-received { animation: none; } }
     :root {
       --ios-blue: #007AFF;
       --ios-blue-pressed: #0062CC;
@@ -779,7 +782,7 @@
         render();
       });
       if (bannerTimeout) clearTimeout(bannerTimeout);
-      bannerTimeout = setTimeout(hidePushBanner, 5500);
+      bannerTimeout = setTimeout(hidePushBanner, 20000);
     }
 
     function hidePushBanner() {
@@ -863,7 +866,7 @@
         });
       }
 
-      bannerTimeout = setTimeout(hidePushBanner, 9000);
+      bannerTimeout = setTimeout(hidePushBanner, 15000);
     }
 
     function getCounts() {
@@ -933,9 +936,12 @@
         state.friendPhotosReceived = true;
         startTimer();
         state.step2Done = true;
+        state.activeBundleId = 'jeju';
+        state.screen = 'bundle-detail';
+        state.justReceived = true;
         updateSidePanel();
         render();
-        showToast('AirDrop으로 받은 새 사진 5장을 임시 보관함에 추가했어요 (중복 1장 제외)');
+        showToast('받은 사진 5장을 ‘제주’ 묶음에 넣었어요 (중복 1장 제외)');
         showPushBanner('AirDrop');
         return;
       }
@@ -949,9 +955,12 @@
       state.friendPhotosReceived = true;
       startTimer();
       state.step2Done = true;
+      state.activeBundleId = 'jeju';
+      state.screen = 'bundle-detail';
+      state.justReceived = true;
       updateSidePanel();
       render();
-      showToast('카카오톡으로 받은 새 사진 13장을 임시 보관함에 담았어요 (중복 5장 제외)');
+      showToast('받은 사진 13장을 ‘제주’ 묶음에 넣었어요 (중복 5장 제외)');
       showPushBanner('카카오톡');
     }
 
@@ -1710,7 +1719,8 @@
                   </div>
                 </section>
               ` : !state.savedToGallery ? `
-                <section class="rounded-[22px] bg-[#F2F2F7] p-4 border border-black/[0.05]">
+                <section class="rounded-[22px] bg-[#F2F2F7] p-4 border ${state.justReceived ? 'border-[#007AFF] just-received' : 'border-black/[0.05]'}">
+                  ${state.justReceived ? '<p class="text-[12.5px] font-bold text-[#007AFF] mb-2">방금 받은 사진이 여기 있어요</p>' : ''}
                   <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[11px] font-semibold">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
@@ -2746,6 +2756,7 @@
       state.t0 = null;
       state.tSave = null;
       state.tDelete = null;
+      state.justReceived = false;
       state.backtracks = 0;
       state.selectionChanges = 0;
       if (timerInterval) clearInterval(timerInterval);
@@ -2875,6 +2886,7 @@
         render();
 
       } else if (action === 'enter-received') {
+        state.justReceived = false;
         startTimer();
         state.screen = 'received';
         render();
@@ -3000,6 +3012,7 @@
         render();
       } else if (action === 'save-all') {
         if (!state.photos.length) return;
+        state.justReceived = false;
         startTimer();
         state.photos.forEach(p => { p.status = 'keep'; });
         state.savedToGallery = true;
