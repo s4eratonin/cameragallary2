@@ -159,7 +159,7 @@
         카메라 · 갤러리 리디자인
       </h1>
       <p class="text-[12.5px] text-[#636366] mt-1 leading-relaxed">
-        찍을 때부터 한 묶음에 모이고, 카톡·에어드랍으로 받은 사진은 <strong>촬영 시각·기기</strong>로 자동 분류·중복 제외돼요. 안 고른 받은 사진은 7일 뒤 자동 비움돼요.
+        찍을 때부터 한 묶음에 모이고, 카톡·에어드랍으로 받은 사진은 <strong>촬영 시각·기기</strong>로 자동 분류·중복 제외돼요. 안 고른 사진은 지워지지 않고 임시 보관함에 남아요.
       </p>
     </div>
 
@@ -393,7 +393,7 @@
           <p id="del-desc" class="text-[12px] text-[#636366] mt-1 leading-snug"></p>
         </div>
         <div id="del-grid" class="grid grid-cols-3 gap-2 overflow-y-auto no-scrollbar"></div>
-        <p class="text-[11.5px] font-semibold text-[#FF3B30]">지금 바로 비우면 복구할 수 없어요. (그대로 두면 7일간 복구 가능)</p>
+        <p class="text-[11.5px] font-semibold text-[#FF3B30]">지금 비우면 복구할 수 없어요. 비우지 않으면 임시 보관함에 계속 남아요.</p>
         <div class="grid grid-cols-2 gap-2">
           <button id="del-cancel-btn" type="button" class="h-11 rounded-full bg-[#F2F2F7] text-[#1C1C1E] text-[13.5px] font-semibold hover:bg-[#E5E5EA] transition">
             취소
@@ -981,7 +981,7 @@
       const simLabel = document.getElementById('sim-receive-label');
       const adLabel = document.getElementById('sim-airdrop-label');
       if (state.friendPhotosReceived) {
-        simBadge.textContent = `보관 ${state.photos.length}장 · D-${state.expiryDays}`;
+        simBadge.textContent = `임시 보관 ${state.photos.length}장`;
         simBadge.className = 'text-[11px] font-semibold text-[#007AFF]';
         simLabel.textContent = state.ktReceived ? '카톡 알림 다시' : '카톡 알림';
         if (adLabel) adLabel.textContent = state.adReceived ? 'AirDrop 다시' : 'AirDrop 알림';
@@ -996,7 +996,7 @@
         { num: 1, done: state.step1Done, text: '카메라에서 사진 묶음 시작 후 2장 찍기' },
         { num: 2, done: state.step2Done, text: '왼쪽 버튼으로 카톡·에어드랍 18장 수신 시뮬레이션' },
         { num: 3, done: state.step3Done, text: '받은 사진에서 저장할 사진 고르기' },
-        { num: 4, done: state.step4Done, text: '저장 확인 후 기기에 저장 (미선택 7일 후 삭제)' },
+        { num: 4, done: state.step4Done, text: '저장 확인 후 기기에 저장 (또는 모두 저장)' },
         { num: 5, done: state.step5Done, text: '인스타·카톡 공유 후 비슷한 사진 정리' }
       ];
 
@@ -1714,7 +1714,7 @@
                   <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[11px] font-semibold">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
-                      ${inProgress ? `고르는 중 · ${decided}/${state.photos.length}장 확인` : `저장 대기 중 · 삭제까지 D-${state.expiryDays}`}
+                      ${inProgress ? `고르는 중 · ${decided}/${state.photos.length}장 확인` : `저장 대기 중 · 임시 보관`}
                     </span>
                     <span class="px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#1D7A34] text-[11px] font-bold tabular-nums">
                       임시 보관 (용량 0 MB)
@@ -1725,7 +1725,7 @@
                     새 사진 ${state.photos.length}장 임시 보관 · 중복 5장 제외
                   </h3>
                   <p class="text-[12px] text-[#636366] mt-0.5 leading-snug">
-                    아직 내 기기에 저장되지 않았어요. <strong>기기에 저장할 사진</strong>만 골라 주세요. 고르지 않은 사진은 ${state.expiryDays}일 뒤 자동으로 지워져요 (${totalMB.toFixed(1)}MB).
+                    아직 내 기기에 저장되지 않았어요. <strong>기기에 저장할 사진</strong>만 골라 주세요. 고르지 않은 사진은 임시 보관함에 그대로 남아요 (${totalMB.toFixed(1)}MB · 기기 용량은 쓰지 않아요).
                   </p>
 
                   <!-- 4-Photo Preview Strip -->
@@ -1756,6 +1756,9 @@
                       제외된 5장 보기
                     </button>
                   </div>
+                  <button data-action="save-all" type="button" class="w-full h-10 mt-2 rounded-full bg-white text-[#007AFF] text-[13px] font-semibold border border-black/[0.06] hover:bg-black/[0.03] active:scale-[0.98] transition">
+                    고르지 않고 ${state.photos.length}장 모두 저장
+                  </button>
                 </section>
               ` : `
                 <section class="rounded-[20px] bg-[#34C759]/12 border border-[#34C759]/25 p-3.5 space-y-2">
@@ -1766,7 +1769,7 @@
                     </button>
                   </div>
                   <p class="text-[12px] text-[#246A34] leading-snug">
-                    선택하지 않은 받은 사진 ${exclude.length}장은 ${state.expiryDays}일 뒤 임시 보관함에서 자동으로 지워져요.
+                    선택하지 않은 받은 사진 ${exclude.length}장은 임시 보관함에 그대로 남아요. 지우려면 직접 비워 주세요.
                   </p>
                   <div class="flex items-center gap-2 pt-0.5">
                     <button data-action="reopen-review" type="button" class="px-3 py-1.5 rounded-full bg-white text-[#1C1C1E] text-[11.5px] font-semibold border border-black/[0.06]">
@@ -1952,9 +1955,9 @@
               </button>
               <div class="text-center">
                 <h2 class="text-[14.5px] font-semibold text-[#1C1C1E] leading-tight">받은 사진 고르기</h2>
-                <p class="text-[10.5px] text-[#8E8E93] font-medium">미선택 ${pending.length}장 · ${state.expiryDays}일 후 삭제</p>
+                <p class="text-[10.5px] text-[#8E8E93] font-medium">미선택 ${pending.length}장 · 임시 보관함에 남음</p>
               </div>
-<span class="w-12 justify-self-end"></span>
+<button data-action="save-all" type="button" class="justify-self-end text-[14px] font-semibold text-[#007AFF] hover:opacity-75 transition whitespace-nowrap">모두 저장</button>
             </div>
 
             <div class="grid grid-cols-2 bg-[#767680]/12 p-[2px] rounded-[9px]">
@@ -1983,7 +1986,7 @@
           <div class="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 no-scrollbar">
             <div class="px-3.5 py-2.5 rounded-[14px] bg-[#007AFF]/10 border border-[#007AFF]/15">
               <p class="text-[12.5px] font-bold text-[#007AFF]">기기에 저장할 사진만 골라 주세요</p>
-              <p class="text-[11px] text-[#3A3A3C] mt-0.5 leading-snug">고른 사진만 내 기기 사진첩에 저장되고, 선택하지 않은 사진은 ${state.expiryDays}일 뒤 자동으로 지워져요.</p>
+              <p class="text-[11px] text-[#3A3A3C] mt-0.5 leading-snug">고른 사진만 내 기기 사진첩에 저장되고, 선택하지 않은 사진은 임시 보관함에 그대로 남아요.</p>
             </div>
             ${state.gridMode === 'grouped' ? `
               <div>
@@ -2182,7 +2185,7 @@
               <p class="text-[11.5px] text-[#3A3A3C] leading-snug">
                 ${isMyBurst
                   ? '<strong class="text-[#1C1C1E]">대표로 보여줄 사진</strong>을 선택해 주세요. 선택하지 않은 사진도 묶음 안에 그대로 보관됩니다.'
-                  : `<strong class="text-[#1C1C1E]">기기에 저장할 사진</strong>을 선택해 주세요. 선택하지 않은 사진은 ${state.expiryDays}일 후 자동으로 삭제됩니다.`}
+                  : `<strong class="text-[#1C1C1E]">기기에 저장할 사진</strong>을 선택해 주세요. 선택하지 않은 사진은 지워지지 않고 임시 보관함에 남아요.`}
               </p>
             </div>
 
@@ -2362,7 +2365,7 @@
             ` : `
               <div class="flex items-center justify-between gap-2 mb-3 px-0.5">
                 <p class="text-[11.5px] text-[#8E8E93] leading-snug">
-                  ${state.reviewTab === 'keep' ? '기기에 저장될 사진입니다.' : state.reviewTab === 'exclude' ? `아직 삭제되지 않았으며 ${state.expiryDays}일 후 자동으로 삭제됩니다. 탭해서 다시 선택할 수 있어요.` : '아직 선택하지 않은 사진입니다.'}
+                  ${state.reviewTab === 'keep' ? '기기에 저장될 사진입니다.' : state.reviewTab === 'exclude' ? `삭제되지 않고 임시 보관함에 남아 있어요. 탭해서 다시 선택할 수 있어요.` : '아직 선택하지 않은 사진입니다.'}
                 </p>
                 ${state.reviewTab === 'exclude' && exclude.length > 0 ? `
                   <button data-action="open-delete" type="button" class="text-[11.5px] font-semibold text-[#FF3B30] shrink-0 whitespace-nowrap">
@@ -2378,7 +2381,7 @@
 
           <div class="ios-glass border-t border-black/[0.08] px-4 py-3.5 shrink-0 space-y-2">
             <div class="flex items-center justify-between text-[12px] bg-[#F2F2F7] px-3.5 py-2 rounded-[12px]">
-              <span class="text-[#636366]">선택하지 않은 사진은 <strong>${state.expiryDays}일 후 자동 삭제</strong></span>
+              <span class="text-[#636366]">선택하지 않은 사진은 <strong>임시 보관함에 그대로 남음</strong></span>
               <span class="font-bold text-[#34C759] tabular-nums">-${savedMB.toFixed(1)} MB</span>
             </div>
             <button data-action="back-to-received" type="button" class="w-full h-11 rounded-full bg-[#F2F2F7] hover:bg-[#E5E5EA] text-[#007AFF] text-[14px] font-semibold transition flex items-center justify-center gap-1">
@@ -2419,7 +2422,7 @@
                 <p class="text-[15px] font-bold text-[#007AFF] mt-0.5 tabular-nums">${keep.length}장</p>
               </div>
               <div class="p-3 rounded-[16px] bg-[#F2F2F7]">
-                <p class="text-[11px] text-[#8E8E93]">7일 후 삭제</p>
+                <p class="text-[11px] text-[#8E8E93]">임시 보관함에 남음</p>
                 <p class="text-[15px] font-bold text-[#FF3B30] mt-0.5 tabular-nums">${exclude.length}장</p>
               </div>
             </div>
@@ -2995,6 +2998,17 @@
       } else if (action === 'set-review-tab') {
         state.reviewTab = btn.dataset.tab;
         render();
+      } else if (action === 'save-all') {
+        if (!state.photos.length) return;
+        startTimer();
+        state.photos.forEach(p => { p.status = 'keep'; });
+        state.savedToGallery = true;
+        state.step3Done = true;
+        state.step4Done = true;
+        markSaveTime();
+        state.screen = 'complete';
+        render();
+        showToast(`받은 사진 ${state.photos.length}장을 모두 기기에 저장했어요`);
       } else if (action === 'finish-save') {
         const { keep } = getCounts();
         if (keep.length === 0) {
