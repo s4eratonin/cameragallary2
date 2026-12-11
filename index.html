@@ -162,7 +162,7 @@
         카메라 · 갤러리 리디자인
       </h1>
       <p class="text-[12.5px] text-[#636366] mt-1 leading-relaxed">
-        찍을 때부터 한 묶음에 모이고, 카톡·에어드랍으로 받은 사진은 <strong>촬영 시각·기기</strong>로 자동 분류·중복 제외돼요. 안 고른 사진은 지워지지 않고 임시 보관함에 남아요.
+        찍은 사진은 날짜·장소별 앨범에 자동으로 모이고, 카톡·에어드랍으로 받은 사진은 <strong>촬영 시각·기기</strong>로 자동 분류·중복 제외돼요. 안 고른 사진은 지워지지 않고 임시 보관함에 남아요.
       </p>
     </div>
 
@@ -247,7 +247,7 @@
       </div>
 
       <p id="side-status-log" class="text-[11.5px] text-[#636366] bg-[#F2F2F7] px-3 py-2 rounded-xl min-h-[34px] flex items-center">
-        카메라에서 ‘사진 묶음 시작’을 눌러 테스트해 보세요.
+        카메라에서 사진을 찍어 테스트해 보세요.
       </p>
     </div>
   </aside>
@@ -941,7 +941,7 @@
         state.justReceived = true;
         updateSidePanel();
         render();
-        showToast('받은 사진 5장을 ‘제주’ 묶음에 넣었어요 (중복 1장 제외)');
+        showToast('받은 사진 5장을 ‘제주 · 12월 3일’ 앨범에 넣었어요 (중복 1장 제외)');
         showPushBanner('AirDrop');
         return;
       }
@@ -960,7 +960,7 @@
       state.justReceived = true;
       updateSidePanel();
       render();
-      showToast('받은 사진 13장을 ‘제주’ 묶음에 넣었어요 (중복 5장 제외)');
+      showToast('받은 사진 13장을 ‘제주 · 12월 3일’ 앨범에 넣었어요 (중복 5장 제외)');
       showPushBanner('카카오톡');
     }
 
@@ -1002,8 +1002,8 @@
       }
 
       const steps = [
-        { num: 1, done: state.step1Done, text: '카메라에서 사진 묶음 시작 후 2장 찍기' },
-        { num: 2, done: state.step2Done, text: '왼쪽 버튼으로 카톡·에어드랍 18장 수신 시뮬레이션' },
+        { num: 1, done: state.step1Done, text: '카메라에서 5장 찍기' },
+        { num: 2, done: state.step2Done, text: '도착한 알림을 눌러 사진 받기' },
         { num: 3, done: state.step3Done, text: '받은 사진에서 저장할 사진 고르기' },
         { num: 4, done: state.step4Done, text: '저장 확인 후 기기에 저장 (또는 모두 저장)' },
         { num: 5, done: state.step5Done, text: '인스타·카톡 공유 후 비슷한 사진 정리' }
@@ -1370,21 +1370,8 @@
       return `
         <div class="flex-1 flex flex-col min-h-0 bg-black text-white select-none">
           <div class="px-4 pt-2 pb-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
-            ${!state.bundleActive ? `
-              <button data-action="start-bundle" type="button" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition">
-                <span class="w-2 h-2 rounded-full bg-[#0A84FF]"></span>
-                사진 묶음 시작
-              </button>
-              <span class="text-[11.5px] text-white/55">제주 · 12월 3일</span>
-            ` : `
-              <div class="px-3 py-1.5 rounded-full bg-[#0A84FF] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                제주 · 12월 3일 · ${state.myPhotos.length}장
-              </div>
-              <button data-action="end-bundle" type="button" class="px-3 py-1.5 rounded-full bg-[#FFD60A] text-black text-[12px] font-bold hover:opacity-90 transition">
-                묶음 끝내기
-              </button>
-            `}
+            <span class="text-[11.5px] text-white/55">제주 · 12월 3일</span>
+            ${state.myPhotos.length > 0 ? `<span class="text-[11.5px] text-white/80 font-semibold tabular-nums">${state.myPhotos.length}장</span>` : ''}
           </div>
 
           <div class="flex-1 relative mx-2 rounded-[22px] overflow-hidden bg-[#1C1C1E]">
@@ -1393,20 +1380,11 @@
 
             <div class="pointer-events-none absolute inset-0 opacity-20" style="background: linear-gradient(to right, transparent 33.2%, #fff 33.3%, transparent 33.5%, transparent 66.5%, #fff 66.6%, transparent 66.8%), linear-gradient(to bottom, transparent 33.2%, #fff 33.3%, transparent 33.5%, transparent 66.5%, #fff 66.6%, transparent 66.8%);"></div>
 
-            ${state.bundleActive ? `
-              <div class="absolute top-3 left-3 right-3 flex justify-center pointer-events-none">
-                <div class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium text-center">
-                  묶음을 끝낼 때까지 같은 묶음에 저장됩니다
-                </div>
-              </div>
+            ${state.myPhotos.length > 0 ? `
               <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-medium whitespace-nowrap pointer-events-none">
-                ${state.myPhotos.length > 0 ? `제주 · 12월 3일 묶음에 ${state.myPhotos.length}장 저장됨` : '촬영한 사진이 제주 · 12월 3일 묶음에 바로 모입니다'}
+                ‘제주 · 12월 3일’ 앨범에 ${state.myPhotos.length}장 저장됨
               </div>
-            ` : `
-              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md text-white/90 text-[11px] font-medium whitespace-nowrap pointer-events-none">
-                상단 ‘사진 묶음 시작’을 탭해 시작하세요
-              </div>
-            `}
+            ` : ''}
           </div>
 
           <div class="pt-3.5 pb-4 px-5 shrink-0 space-y-3.5 bg-black">
@@ -1431,9 +1409,9 @@
               </div>
 
               <div class="justify-self-center">
-                <button data-action="shoot-photo" type="button" aria-label="사진 찍기" class="w-[68px] h-[68px] rounded-full p-[4px] border-[3.5px] ${state.bundleActive ? 'border-[#0A84FF]' : 'border-white'} flex items-center justify-center active:scale-95 transition">
+                <button data-action="shoot-photo" type="button" aria-label="사진 찍기" class="w-[68px] h-[68px] rounded-full p-[4px] border-[3.5px] border-white flex items-center justify-center active:scale-95 transition">
                   <span class="w-full h-full rounded-full bg-white text-[#1C1C1E] flex items-center justify-center text-[17px] font-bold tabular-nums">
-                    ${state.bundleActive ? state.myPhotos.length : ''}
+                    
                   </span>
                 </button>
               </div>
@@ -1451,7 +1429,7 @@
       `;
     }
 
-    // --- 2. TOP-LEVEL ALBUM SCREEN (사진 묶음 + 일반 보관함 on equal card hierarchy) ---
+    // --- 2. TOP-LEVEL ALBUM SCREEN (날짜·장소별 앨범 + 일반 보관함 on equal card hierarchy) ---
     function renderAlbumScreen() {
       const { keep, pending } = getCounts();
       const myAlbumPhotos = getMyAlbumPhotos();
@@ -1476,19 +1454,19 @@
           <header class="px-5 pt-2 pb-3 bg-white flex items-end justify-between shrink-0">
             <div>
               <h2 class="text-[28px] font-bold tracking-tight text-[#1C1C1E] leading-none">앨범</h2>
-              <p class="text-[12px] text-[#8E8E93] mt-1 font-medium">사진 묶음과 일반 보관함</p>
+              <p class="text-[12px] text-[#8E8E93] mt-1 font-medium">날짜·장소별 앨범과 일반 보관함</p>
             </div>
             <button data-action="go-camera" type="button" class="px-3 py-1.5 rounded-full bg-[#F2F2F7] text-[#007AFF] text-[12px] font-semibold hover:bg-[#E5E5EA] transition">
-              새 묶음 찍기
+              사진 찍기
             </button>
           </header>
 
           <div class="flex-1 overflow-y-auto no-scrollbar pb-4 space-y-6">
-            <!-- Section 1: 사진 묶음 (Same card list hierarchy as 일반 보관함) -->
+            <!-- Section 1: 날짜·장소별 앨범 (Same card list hierarchy as 일반 보관함) -->
             <section class="px-4">
               <div class="px-1 pb-2 flex items-center justify-between">
-                <h3 class="text-[14px] font-bold text-[#1C1C1E]">사진 묶음</h3>
-                <span class="text-[11px] text-[#8E8E93]">날짜·장소별 묶음 3개</span>
+                <h3 class="text-[14px] font-bold text-[#1C1C1E]">날짜·장소별 앨범</h3>
+                <span class="text-[11px] text-[#8E8E93]">날짜·장소별 3개</span>
               </div>
               <div class="rounded-[18px] bg-[#F2F2F7] divide-y divide-black/[0.06] overflow-hidden border border-black/[0.04]">
                 <button data-action="open-bundle" data-bundle="jeju" type="button" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-black/[0.03] transition text-left">
@@ -1587,7 +1565,7 @@
                     </span>
                     <div>
                       <p class="text-[13.5px] font-semibold text-[#1C1C1E]">스크린샷 · 저장 이미지</p>
-                      <p class="text-[11px] text-[#8E8E93]">카메라 정보 없음 → 묶음 제외</p>
+                      <p class="text-[11px] text-[#8E8E93]">카메라 정보 없음 → 날짜·장소별 앨범에서 제외</p>
                     </div>
                   </div>
                   <div class="flex items-center gap-1 text-[#8E8E93]">
@@ -1647,8 +1625,8 @@
             </header>
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
               <div class="flex items-center justify-between px-0.5">
-                <h3 class="text-[15px] font-bold text-[#1C1C1E]">이 묶음의 사진</h3>
-                <span class="text-[11.5px] text-[#8E8E93]">묶음 보관함</span>
+                <h3 class="text-[15px] font-bold text-[#1C1C1E]">이 앨범의 사진</h3>
+                <span class="text-[11.5px] text-[#8E8E93]">자동 정리</span>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 ${pb.photos.map(ph => `
@@ -1691,7 +1669,7 @@
                 사진 보내기
               </button>
             ` : `
-              <span class="px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366] shrink-0">사진 묶음</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366] shrink-0">자동 정리</span>
             `}
           </header>
 
@@ -1794,10 +1772,10 @@
             <!-- My Jeju Bundle Grid (Similar photos auto-stacked like p.11 & p.20!) -->
             <section>
               <div class="px-5 pb-2 flex items-center justify-between gap-2">
-                <h3 class="text-[15px] font-bold text-[#1C1C1E]">이 묶음의 사진</h3>
+                <h3 class="text-[15px] font-bold text-[#1C1C1E]">이 앨범의 사진</h3>
                 ${myAlbumPhotos.length > 0 ? `
                   <button data-action="toggle-album-stack" type="button" class="text-[11.5px] font-semibold text-[#007AFF] hover:opacity-75 transition">
-                    ${state.albumStacked ? '모두 펼치기' : '비슷한 사진 묶기'}
+                    ${state.albumStacked ? '모두 펼치기' : '비슷한 사진 모으기'}
                   </button>
                 ` : `
                   <span class="text-[11.5px] text-[#8E8E93]">카메라 촬영 또는 받은 사진 고르기</span>
@@ -1885,13 +1863,13 @@
                       `;
                     }).join('')}
                   </div>
-                  <p class="px-5 pt-2 text-[11px] text-[#8E8E93]">비슷한 사진은 하나로 묶여 있습니다. 탭해서 대표 사진을 고르거나 공유할 수 있어요.</p>
+                  <p class="px-5 pt-2 text-[11px] text-[#8E8E93]">비슷한 사진은 하나로 모여 있습니다. 탭해서 대표 사진을 고르거나 공유할 수 있어요.</p>
                 `;
               })() : `
                 <div class="mx-4 p-6 rounded-[18px] bg-[#F2F2F7] text-center space-y-2.5">
-                  <p class="text-[13px] font-semibold text-[#3A3A3C]">아직 묶음에 저장된 사진이 없어요</p>
+                  <p class="text-[13px] font-semibold text-[#3A3A3C]">아직 이 앨범에 사진이 없어요</p>
                   <p class="text-[12px] text-[#8E8E93] leading-relaxed">
-                    카메라에서 사진 묶음을 시작하거나,<br/>공유받은 사진 중 저장할 사진만 골라 담아 보세요.
+                    카메라로 사진을 찍거나,<br/>공유받은 사진 중 저장할 사진만 골라 담아 보세요.
                   </p>
                   <button data-action="go-camera" type="button" class="px-4 py-2 rounded-full bg-white text-[#007AFF] text-[12.5px] font-semibold border border-black/[0.06] shadow-sm">
                     카메라로 가기
@@ -1961,7 +1939,7 @@
             <div class="grid grid-cols-[1fr_auto_1fr] items-center">
               <button data-action="pause-to-album" type="button" class="justify-self-start inline-flex items-center gap-0.5 text-[14px] font-medium text-[#007AFF] hover:opacity-75 transition whitespace-nowrap">
                 <svg class="w-4 h-4 -ml-1" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
-                제주 묶음
+                제주
               </button>
               <div class="text-center">
                 <h2 class="text-[14.5px] font-semibold text-[#1C1C1E] leading-tight">받은 사진 고르기</h2>
@@ -1972,7 +1950,7 @@
 
             <div class="grid grid-cols-2 bg-[#767680]/12 p-[2px] rounded-[9px]">
               <button data-action="set-grid-mode" data-mode="grouped" type="button" class="h-[28px] rounded-[7px] text-[12px] font-semibold transition ${state.gridMode === 'grouped' ? 'bg-white text-[#1C1C1E] shadow-sm' : 'text-[#636366]'}">
-                비슷한 사진 묶음
+                비슷한 사진 모음
               </button>
               <button data-action="set-grid-mode" data-mode="all" type="button" class="h-[28px] rounded-[7px] text-[12px] font-semibold transition ${state.gridMode === 'all' ? 'bg-white text-[#1C1C1E] shadow-sm' : 'text-[#636366]'}">
                 전체 펼쳐보기
@@ -2001,12 +1979,12 @@
             ${state.gridMode === 'grouped' ? `
               <div>
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
-                  <p class="text-[12px] font-semibold text-[#636366]">비슷한 사진 묶음 (${filteredBursts.length})</p>
+                  <p class="text-[12px] font-semibold text-[#636366]">비슷한 사진 모음 (${filteredBursts.length})</p>
                   <p class="text-[11px] text-[#8E8E93]">여러 장 남겨도 돼요</p>
                 </div>
                 ${filteredBursts.length === 0 ? `
                   <div class="p-6 rounded-2xl bg-white text-center text-[12.5px] text-[#8E8E93]">
-                    조건에 맞는 묶음이 없어요. 필터를 바꿔보세요.
+                    조건에 맞는 사진이 없어요. 필터를 바꿔보세요.
                   </div>
                 ` : `
                   <div class="grid grid-cols-2 gap-3">
@@ -2194,7 +2172,7 @@
               <span class="w-4 h-4 rounded-full bg-[#007AFF]/12 text-[#007AFF] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">✓</span>
               <p class="text-[11.5px] text-[#3A3A3C] leading-snug">
                 ${isMyBurst
-                  ? '<strong class="text-[#1C1C1E]">대표로 보여줄 사진</strong>을 선택해 주세요. 선택하지 않은 사진도 묶음 안에 그대로 보관됩니다.'
+                  ? '<strong class="text-[#1C1C1E]">대표로 보여줄 사진</strong>을 선택해 주세요. 선택하지 않은 사진도 그대로 보관됩니다.'
                   : `<strong class="text-[#1C1C1E]">기기에 저장할 사진</strong>을 선택해 주세요. 선택하지 않은 사진은 지워지지 않고 임시 보관함에 남아요.`}
               </p>
             </div>
@@ -2247,7 +2225,7 @@
                     ‹ 이전 4장
                   </button>
                   <span class="text-[12px] font-semibold text-[#636366] tabular-nums">
-                    ${state.fourUpPage + 1} / ${totalPages} 묶음
+                    ${state.fourUpPage + 1} / ${totalPages}
                   </span>
                   <button data-action="fourup-next" type="button" class="h-9 px-3.5 rounded-full text-[12px] font-semibold transition ${state.fourUpPage < totalPages - 1 ? 'bg-[#1C1C1E] text-white shadow-sm' : 'bg-black/[0.04] text-[#AEAEB2]'}">
                     다음 4장 ›
@@ -2438,7 +2416,7 @@
             </div>
 
             <div class="p-4 rounded-[16px] bg-[#F2F2F7] text-left text-[12.5px] text-[#3A3A3C] leading-relaxed">
-              <strong class="text-[#1C1C1E]">팁:</strong> 묶음에서 <strong>사진 보내기</strong>로 공유하면 비슷한 나머지 사진을 바로 정리할 수 있어요.
+              <strong class="text-[#1C1C1E]">팁:</strong> 앨범에서 <strong>사진 보내기</strong>로 공유하면 비슷한 나머지 사진을 바로 정리할 수 있어요.
             </div>
           </div>
 
@@ -2496,7 +2474,7 @@
           countLabel: `${screenshotCount}장`,
           bannerBg: 'bg-[#F2F2F7] border-black/[0.06] text-[#3A3A3C]',
           bannerTitle: '카메라 촬영 정보 없음 (PNG)',
-          bannerDesc: '기종·촬영 정보가 없는 캡처·저장 이미지는 여행 묶음에 섞이지 않고 자동으로 여기에 분류돼요.'
+          bannerDesc: '기종·촬영 정보가 없는 캡처·저장 이미지는 날짜·장소별 앨범에 섞이지 않고 자동으로 여기에 분류돼요.'
         }
       };
       const meta = metaMap[kind] || metaMap.recent;
@@ -2532,7 +2510,7 @@
                     ${pv.lines.map(l => `<div class="px-3 py-2 rounded-xl bg-white/85 text-[12px] text-[#3A3A3C] font-medium border border-black/[0.04]">${l}</div>`).join('')}
                   </div>
                   <div class="pt-2 border-t border-black/[0.06] text-[10.5px] text-[#636366]">
-                    EXIF: 카메라 정보 없음 → 여행 묶음 자동 제외
+                    EXIF: 카메라 정보 없음 → 날짜·장소별 앨범에서 자동 제외
                   </div>
                 </div>
               ` : `
@@ -2588,7 +2566,7 @@
               </button>
             `).join('')}
           </div>
-          <p class="text-center text-[11.5px] text-[#8E8E93] py-4">총 ${screenshotCount}장의 스크린샷 · 여행 묶음에서 자동 분리됨</p>
+          <p class="text-center text-[11.5px] text-[#8E8E93] py-4">총 ${screenshotCount}장의 스크린샷 · 날짜·장소별 앨범에서 자동 분리됨</p>
         `;
       } else if (kind === 'favorites') {
         const favItems = EVERYDAY_LIBRARY_PHOTOS.filter(p => state.otherFavIds.includes(p.id));
@@ -2791,11 +2769,11 @@
         }
       } else if (action === 'start-bundle') {
         state.bundleActive = true;
-        showToast('제주 · 12월 3일 묶음을 시작했어요. 셔터를 눌러 찍어보세요');
+        
         render();
       } else if (action === 'end-bundle') {
         state.bundleActive = false;
-        showToast(`사진 묶음을 마쳤어요 (${state.myPhotos.length}장) · 왼쪽 아래 ‘앨범’을 눌러 확인할 수 있어요`);
+        
         render();
       } else if (action === 'set-cam-mode') {
         state.cameraMode = btn.dataset.mode;
@@ -2840,8 +2818,14 @@
           state.cameraVariantIdx = 0;
           state.cameraSceneIdx = (state.cameraSceneIdx + 1) % CAMERA_SCENES.length;
         }
-        if (state.bundleActive && state.myPhotos.length >= 2) {
+        if (state.myPhotos.length >= 5) {
           state.step1Done = true;
+          if (!state.friendPhotosReceived && !state.autoNotifyShown) {
+            state.autoNotifyShown = true;
+            setTimeout(() => {
+              if (!state.friendPhotosReceived) showIncomingNotification('kt');
+            }, 800);
+          }
         }
         render();
       } else if (action === 'sim-receive') {
